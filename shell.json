@@ -767,14 +767,16 @@
         "bluetoothAutoReconnectDevices": [
             "CE:73:55:5D:5A:86",
             "E4:0A:B0:1D:E0:B2",
-            "04:4B:ED:D5:01:FE"
+            "04:4B:ED:D5:01:FE",
+            "14:1B:A0:0D:68:A4",
+            "58:10:31:A3:B7:91"
         ],
         "brightnessIncrement": 0.05,
         "dataUnits": "Decimal",
         "defaultPlayer": "Spotify",
         "gpuType": "",
         "lyricsBackend": "Auto",
-        "maxVolume": 1.5,
+        "maxVolume": 2,
         "pipPaused": false,
         "playerAliases": [
             {

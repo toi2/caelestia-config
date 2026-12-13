@@ -13,6 +13,20 @@ if file then
         pc_monitor_connected = true
     end
 end
+-- My personal Apple Magic Mouse, disable this
+hl.device({
+    name = "magic-mouse-omarchy",
+    accel_profile = "flat",
+    sensitivity = 0,
+
+})
+
+hl.device({
+    name = "magic-mouse-trackpad",
+    accel_profile = "flat",
+    sensitivity = 0,
+})
+
 
 ------------------
 ---- ENV OPTIONS -
@@ -54,7 +68,7 @@ hl.config({
 if pc_monitor_connected then
     -- 1. Main Monitor: Koorui 27" (1440p, 144Hz, 10-bit Color)
     hl.monitor({
-        output   = "DP-1",
+        output   = "HDMI-A-1",
         mode     = "2560x1440@144",
         position = "0x0",
         scale    = 1,
@@ -63,9 +77,9 @@ if pc_monitor_connected then
 
     -- 2. Secondary Monitor: Philips 193V5 (Right side, rotated, 8-bit sRGB)
     hl.monitor({
-        output    = "HDMI-A-1",
+        output    = "HDMI-A-2",
         mode      = "preferred",
-        position  = "auto-center-right", -- auto=calculates pixels, center align, left/right/up/down
+        position  = "auto-center-right", -- auto=calculates pixels | center align | left/right/up/down
         scale     = 0.67,        -- default=1
         transform = 1,        -- 1 = 90° clockwise | 3 = 90° counter-clockwise | 0 = Normal
         bitdepth  = 8,        -- Standard 8-bit color for HDMI
@@ -89,9 +103,10 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("kdeconnect-indicator &")
     -- hl.exec_cmd("openLightsSync &")
     -- hl.exec_cmd("qbittorrent &")
+    hl.exec_once("qs -c caelestia ipc call lock lock")
     hl.exec_cmd("crystal-dock &")
     if pc_monitor_connected then
-        hl.exec_cmd("swaybg -o HDMI-A-1 -i /home/toitoi/Pictures/Wallpapers/v-purple-floating-islands-fantasy-landscape.jpg -m fill &")
+        hl.exec_cmd("sh -c 'sleep 1 && swaybg -o HDMI-A-1 -i /home/toitoi/Pictures/Wallpapers/v-purple-floating-islands-fantasy-landscape.jpg -m fill'")
     end
 
     -- Only run Apple fan control daemon when booted on the iMac
@@ -157,4 +172,6 @@ hl.unbind("SUPER + SHIFT + S")
 hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("env HYPRSHOT_MINIMUM_ARGS='--color=202020aa --border-color=3b4252ff' hyprshot -m region --clipboard-only"), locked)
 hl.bind("SUPER + Print", hl.dsp.exec_cmd("env HYPRSHOT_MINIMUM_ARGS='--color=202020aa --border-color=3b4252ff' hyprshot -m region"), locked)
 
+-- Toggle Magic Mouse Trackpad
+hl.bind("SUPER + ALT + M", hl.dsp.exec_cmd("/home/toitoi/.local/bin/toggle-trackpad.sh"))
 -- END

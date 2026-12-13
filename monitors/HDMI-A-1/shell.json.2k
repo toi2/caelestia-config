@@ -73,10 +73,9 @@
         }
     },
     "dashboard": {
-        "enabled": false
+        "enabled": true
     },
     "utilities": {
-        "enabled": false
+        "enabled": true
     }
 }
-
