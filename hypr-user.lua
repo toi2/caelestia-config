@@ -3,16 +3,27 @@ local fn   = require("utils.functions")
 -- Flags
 local locked = { locked = true }
 
--- Detect PC setup via DisplayPort connection (DP-1)
-local pc_monitor_connected = false
-local file = io.open("/sys/class/drm/card1-DP-1/status", "r")
-if file then
-    local status = file:read("*l")
-    file:close()
-    if status == "connected" then
-        pc_monitor_connected = true
+-- Which machine is this? (the same USB drive boots both the PC and the iMac)
+-- Uses the firmware vendor, so it doesn't matter which monitor or port is in use.
+local function read_line(path)
+    local f = io.open(path, "r")
+    if not f then return nil end
+    local line = f:read("*l")
+    f:close()
+    return line
+end
+
+local is_imac = (read_line("/sys/class/dmi/id/sys_vendor") or ""):find("Apple", 1, true) ~= nil
+
+-- Finds the NVIDIA card (vendor 0x10de); its card number can change between boots
+local function find_nvidia_card()
+    for i = 0, 9 do
+        if read_line("/sys/class/drm/card" .. i .. "/device/vendor") == "0x10de" then
+            return "card" .. i
+        end
     end
 end
+
 -- My personal Apple Magic Mouse, disable this
 hl.device({
     name = "magic-mouse-omarchy",
@@ -32,10 +43,11 @@ hl.device({
 ---- ENV OPTIONS -
 ------------------
 
-if pc_monitor_connected then
+local nvidia_card = not is_imac and find_nvidia_card()
+if nvidia_card then
     -- NVIDIA RTX 4060 PC Environment Variables
-    hl.env("AQ_DRM_DEVICES", "/dev/dri/card1")
-    hl.env("DRM_CARD", "card1")
+    hl.env("AQ_DRM_DEVICES", "/dev/dri/" .. nvidia_card)
+    hl.env("DRM_CARD", nvidia_card)
     hl.env("LIBVA_DRIVER_NAME", "nvidia")
     hl.env("NVD_BACKEND", "direct")
 end
@@ -51,7 +63,7 @@ hl.config({
         scroll_factor = 1.0,         -- Scroll speed 1.0=normal
     },
     misc = {
-        middle_click_paste = true,   -- won't work when auto-scroll (scroll_button_down) is on
+        middle_click_paste = false,   -- won't work when auto-scroll (scroll_button_down) is on
         vrr = 2,                     -- Enables G-Sync / Adaptive Sync in fullscreen apps & games
         allow_session_lock_restore = true,
     },
@@ -65,10 +77,20 @@ hl.config({
 ----- Monitor ----
 ------------------
 
-if pc_monitor_connected then
+-- PC monitors are matched by model ("desc:"), so they work on any HDMI/DP port.
+-- Anything not listed here falls back to "preferred" in hypr/hyprland.lua.
+if is_imac then
+    -- iMac Internal Display Configuration
+    hl.monitor({
+        output   = "eDP-1",
+        mode     = "preferred",
+        position = "0x0",
+        scale    = 1.5,
+    })
+else
     -- 1. Main Monitor: Koorui 27" (1440p, 144Hz, 10-bit Color)
     hl.monitor({
-        output   = "HDMI-A-1",
+        output   = "desc:HKC OVERSEAS LIMITED E2721K",
         mode     = "2560x1440@144",
         position = "0x0",
         scale    = 1,
@@ -77,21 +99,13 @@ if pc_monitor_connected then
 
     -- 2. Secondary Monitor: Philips 193V5 (Right side, rotated, 8-bit sRGB)
     hl.monitor({
-        output    = "HDMI-A-2",
+        output    = "desc:Philips",
         mode      = "preferred",
         position  = "auto-center-right", -- auto=calculates pixels | center align | left/right/up/down
         scale     = 0.67,        -- default=1
         transform = 1,        -- 1 = 90° clockwise | 3 = 90° counter-clockwise | 0 = Normal
         bitdepth  = 8,        -- Standard 8-bit color for HDMI
         cm        = "srgb",   -- Clamps color space to sRGB
-    })
-else
-    -- iMac Internal Display Configuration
-    hl.monitor({
-        output   = "eDP-1",
-        mode     = "preferred",
-        position = "0x0",
-        scale    = 1.5,
     })
 end
 
@@ -103,16 +117,17 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("kdeconnect-indicator &")
     -- hl.exec_cmd("openLightsSync &")
     -- hl.exec_cmd("qbittorrent &")
-    hl.exec_once("qs -c caelestia ipc call lock lock")
+    -- Lock on login (SDDM autologin). Retries until the shell is up, for up to ~60s.
+    hl.exec_cmd("sh -c 'for i in $(seq 120); do qs -c caelestia ipc call lock lock && break; sleep 0.5; done'")
     hl.exec_cmd("crystal-dock &")
-    if pc_monitor_connected then
-        hl.exec_cmd("sh -c 'sleep 1 && swaybg -o HDMI-A-1 -i /home/toitoi/Pictures/Wallpapers/v-purple-floating-islands-fantasy-landscape.jpg -m fill'")
-    end
 
-    -- Only run Apple fan control daemon when booted on the iMac
-    if not pc_monitor_connected then
-        hl.exec_cmd("sudo mbpfan &")
+    -- Separate wallpaper for the rotated Philips; the shell draws the main one
+    for _, m in ipairs(hl.get_monitors()) do
+        if m.description:find("^Philips") then
+            hl.exec_cmd("sh -c 'sleep 1 && swaybg -o " .. m.name .. " -i /home/toitoi/Pictures/Wallpapers/v-purple-floating-islands-fantasy-landscape.jpg -m fill'")
+        end
     end
+    -- iMac fan control runs as mbpfan.service (only starts on Apple hardware)
 end)
 
 ------------------
@@ -160,8 +175,9 @@ hl.bind("SUPER + M", hl.dsp.exec_cmd("spotify"))
 hl.bind("SUPER + C", hl.dsp.exec_cmd("notion-calendar"))
 
 -- Special Workspaces
-hl.bind("SUPER + ALT + Q", function() hl.exec_cmd("hyprctl dispatch togglespecialworkspace torrent") end)
-hl.bind("SUPER + ALT + L", function() hl.exec_cmd("hyprctl dispatch togglespecialworkspace lights") end)
+hl.bind("SUPER + ALT + Q", hl.dsp.workspace.toggle_special("torrent"))
+-- Disabled: clashes with Caelestia's "restore lock" shortcut
+-- hl.bind("SUPER + ALT + L", hl.dsp.workspace.toggle_special("lights"))
 
 -- Clear Upstream Screenshot Binds
 -- hl.unbind("Print")
