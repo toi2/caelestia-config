@@ -19,6 +19,7 @@ backup_dir=$HOME/nyxelia-backup-$(date +%Y%m%d-%H%M%S)
 log_file=$work_dir/setup.log
 
 personal=false
+name_only=false
 warnings=()
 
 step() { printf '\n\033[1;35m==>\033[0m \033[1m%s\033[0m\n' "$*"; }
@@ -36,10 +37,11 @@ usage() {
     cat <<'USAGE'
 Installs Nyxelia with Hyprland and the Caelestia dotfiles on CachyOS (or Arch Linux).
 
-usage: setup.sh [--personal]
+usage: setup.sh [--personal] [--name-only]
 
-  --personal  also use toi2's own settings (monitors, keybinds, apps) instead of the defaults
-  -h, --help  show this help
+  --personal   also use toi2's own settings (monitors, keybinds, apps) instead of the defaults
+  --name-only  only change the system name from CachyOS to Arch Linux, don't install anything
+  -h, --help   show this help
 USAGE
 }
 
@@ -218,6 +220,80 @@ install_dotfiles() {
     if $personal; then git -C "$config_dir/caelestia" checkout -q -- config.json; fi
 }
 
+# Only the name changes. The CachyOS kernel, repos, pacman and packages stay.
+arch_name() {
+    step "Changing the system name to Arch Linux"
+    local script=/usr/local/lib/nyxelia/arch-name hook=/etc/pacman.d/hooks/zz-nyxelia-arch-name.hook
+    sudo install -d "$(dirname "$script")" "$(dirname "$hook")"
+
+    sudo tee "$script" >/dev/null <<'SCRIPT'
+#!/usr/bin/env bash
+# Makes CachyOS call itself Arch Linux. Installed by the Nyxelia setup script.
+# To undo: delete this file and /etc/pacman.d/hooks/zz-nyxelia-arch-name.hook, then run
+# /usr/share/libalpm/scripts/cachyos-branding
+set -eu
+
+# Replaces the file in one go, and also when it is a link to /usr/lib
+write() {
+    cat >"$1.new"
+    chmod 644 "$1.new"
+    mv -f "$1.new" "$1"
+}
+
+write /etc/os-release <<'EOF'
+NAME="Arch Linux"
+PRETTY_NAME="Arch Linux"
+ID=arch
+BUILD_ID=rolling
+ANSI_COLOR="38;2;23;147;209"
+HOME_URL="https://archlinux.org/"
+DOCUMENTATION_URL="https://wiki.archlinux.org/"
+SUPPORT_URL="https://bbs.archlinux.org/"
+BUG_REPORT_URL="https://gitlab.archlinux.org/groups/archlinux/-/issues"
+PRIVACY_POLICY_URL="https://terms.archlinux.org/docs/privacy-policy/"
+LOGO=archlinux-logo
+EOF
+
+# Only if the lsb-release package is there, because pacman refuses to install over a file it doesn't know
+if [ -f /etc/lsb-release ]; then
+    write /etc/lsb-release <<'EOF'
+DISTRIB_ID="Arch"
+DISTRIB_RELEASE="rolling"
+DISTRIB_DESCRIPTION="Arch Linux"
+EOF
+fi
+
+for file in /etc/issue /usr/share/factory/etc/issue; do
+    if [ -f "$file" ]; then sed -i 's/CachyOS Linux/Arch Linux/g; s/CachyOS/Arch Linux/g' "$file"; fi
+done
+
+# The name in the GRUB menu, used the next time the menu is generated
+if [ -f /etc/default/grub ]; then
+    sed -i -E "s/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR=\"Arch\"/" /etc/default/grub
+fi
+SCRIPT
+    sudo chmod 755 "$script"
+
+    # CachyOS writes its name back when these are updated. Hooks run in alphabetical order, so this one comes last.
+    sudo tee "$hook" >/dev/null <<HOOK
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = cachyos-hooks
+Target = filesystem
+Target = lsb-release
+
+[Action]
+Description = Keeping the system name as Arch Linux...
+When = PostTransaction
+Exec = $script
+HOOK
+
+    sudo "$script"
+    info "The system now calls itself: $(. /etc/os-release && echo "$PRETTY_NAME")"
+}
+
 enable_services() {
     step "Enabling services"
     local unit
@@ -256,6 +332,7 @@ main() {
     while (($#)); do
         case $1 in
             --personal) personal=true ;;
+            --name-only) name_only=true ;;
             -h | --help)
                 usage
                 exit
@@ -267,6 +344,13 @@ main() {
         esac
         shift
     done
+
+    if $name_only; then
+        [[ $EUID -ne 0 ]] || die "Run this as your normal user, not as root or with sudo."
+        command -v pacman >/dev/null || die "This only works on CachyOS and Arch Linux."
+        arch_name
+        return
+    fi
 
     check_system
     mkdir -p "$work_dir"
@@ -280,6 +364,7 @@ main() {
     install_nyxelia
     if $personal; then personal_config; fi
     install_dotfiles
+    arch_name
     enable_services
     finish
 }

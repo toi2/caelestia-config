@@ -33,13 +33,29 @@ It should also work on Arch Linux, but it's only tested on CachyOS.
 3. Builds and installs Nyxelia.
 4. Installs Hyprland and the [Caelestia dotfiles](https://github.com/caelestia-dots/caelestia), and keeps your keyboard
    layout.
-5. Turns on networking, Bluetooth and the login screen. SDDM is only installed if there is no login screen yet.
+5. Changes the system name from CachyOS to Arch Linux, and keeps it that way after updates. Only the name changes.
+6. Turns on networking, Bluetooth and the login screen. SDDM is only installed if there is no login screen yet.
 
-CachyOS itself, its kernel and your other desktops stay as they are. Settings that get replaced are moved to
+The CachyOS kernel, repos and pacman stay as they are, and so do your other desktops. Settings that get replaced are moved to
 `~/nyxelia-backup-<date>` first.
 
 If something fails, run the same command again and it continues where it stopped. The log is in
 `~/.cache/nyxelia-setup/setup.log`.
+
+### Only change the name
+
+This makes CachyOS call itself Arch Linux, without installing anything:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/toi2/caelestia-config/main/setup.sh | bash -s -- --name-only
+```
+
+To undo it:
+
+```bash
+sudo rm /usr/local/lib/nyxelia/arch-name /etc/pacman.d/hooks/zz-nyxelia-arch-name.hook
+sudo /usr/share/libalpm/scripts/cachyos-branding
+```
 
 ### With my settings
 
