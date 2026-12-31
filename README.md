@@ -1,71 +1,69 @@
 # caelestia-config
 
-Personal configuration profiles, window manager integrations, and shell environments for Caelestia Shell.
+My settings for [Nyxelia](https://github.com/toi2/nyxelia-shell), and a script that sets up Nyxelia on CachyOS.
 
 ---
 
-## Overview
+## Install Nyxelia on CachyOS
 
-This repository contains my personal dotfiles and setup configurations. For CachyOS users, it includes an automated installation script that cleanses system identity metadata back to Arch Linux, preserves the high-performance CachyOS kernel, and installs the custom **Midnight** fork of Caelestia Shell alongside Hyprland.
-
----
-
-## Prerequisites
-
-Before running the installation setup, ensure your system meets the following requirements:
-
-* **Operating System:** Fresh installation of CachyOS (recommended) or Arch Linux.
-* **Network:** Active internet connection to pull AUR packages and git repositories.
-* **Base Packages:** `curl`, `git`, `bash`, and `sudo` access.
-
----
-
-## Quickstart & Installation
-
-> [!IMPORTANT]
-> **CachyOS Users Only:** The automated installation script (`setup.sh`) is designed specifically for **CachyOS**. It strips CachyOS OS-identity files back to stock Arch Linux branding while keeping your CachyOS performance kernel intact. Do not run this script on standard Arch Linux or other derivatives.
-
-### Option A: One-Liner (Automated for CachyOS)
-
-Open a terminal on your fresh CachyOS installation and run:
+You need CachyOS (any edition), an internet connection and about 10 GB of free space. Run this as your normal user:
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/toi2/caelestia-config/main/setup.sh | bash
+curl -fsSL https://raw.githubusercontent.com/toi2/caelestia-config/main/setup.sh | bash
 ```
 
-### Option B: Manual Execution
+It asks for your password once and does the rest by itself. It takes 10 minutes or more, because some packages are built
+on your computer. When it's done, restart and log in to **Hyprland**.
 
-If you want to clone the repository first and inspect the setup script locally:
+To read the script first:
 
 ```bash
-git clone https://github.com/toi2/caelestia-config.git ~/caelestia-setup
-cd ~/caelestia-setup
-chmod +x setup.sh
-./setup.sh
+git clone https://github.com/toi2/caelestia-config.git
+less caelestia-config/setup.sh
+bash caelestia-config/setup.sh
+```
+
+It should also work on Arch Linux, but it's only tested on CachyOS.
+
+### What it does
+
+1. Updates the system and installs `paru`.
+2. Removes packages that can't be installed next to Nyxelia: `noctalia-qs`, `quickshell`, `polkit-gnome` and the
+   Caelestia or MiDNight packages. `jack2` and PulseAudio are replaced by their PipeWire versions.
+3. Builds and installs Nyxelia.
+4. Installs Hyprland and the [Caelestia dotfiles](https://github.com/caelestia-dots/caelestia), and keeps your keyboard
+   layout.
+5. Turns on networking, Bluetooth and the login screen. SDDM is only installed if there is no login screen yet.
+
+CachyOS itself, its kernel and your other desktops stay as they are. Settings that get replaced are moved to
+`~/nyxelia-backup-<date>` first.
+
+If something fails, run the same command again and it continues where it stopped. The log is in
+`~/.cache/nyxelia-setup/setup.log`.
+
+### With my settings
+
+This also installs the settings in this repo. They are made for my own computers, so you probably don't want this:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/toi2/caelestia-config/main/setup.sh | bash -s -- --personal
 ```
 
 ---
 
-## What `setup.sh` Does
+## Updating
 
-1. **ToiletPaper Execution:** Runs the ToiletPaper utility to restore the vanilla Arch Linux OS identity (`/etc/os-release`), reset Hyprland defaults, and purge stock Noctalia setups without removing the CachyOS kernel.
-2. **Package Manager Setup:** Installs `paru` as the primary AUR helper.
-3. **Core Compositor Installation:** Installs `hyprland` directly via `pacman`.
-4. **Shell & Utility Dependencies:** Installs `quickshell-git` and `midnight-cli-git` from the AUR.
-5. **Midnight Fork Deployment:** Installs `midnight-shell-git` (a custom fork of Caelestia Shell).
-6. **Config Deployment:** Clones this repository directly into `~/.config/caelestia`.
+```bash
+nyxelia update
+```
 
----
-
-## How to 'UPDATE' 
-
-Simply run ```paru -Syyuu``` to update the whole system normally.
+This updates the system, Nyxelia and the dotfiles.
 
 ---
 
 ## File Structure
 
-* `config.json` & `shell.json`: Main layout, module configuration, and behavioral settings for Caelestia Shell.
+* `config.json` & `shell.json`: Main layout, module configuration, and behavioral settings for the shell.
 * `user-config.fish`: Custom aliases, functions, and environment variables for the Fish shell.
 * `hypr-user.lua` & `hypr-vars.lua`: Lua scripts bridging desktop shell environment variables with Hyprland.
 * `monitors/`: Saved display layouts, refresh rates, and multi-monitor positioning profiles.
