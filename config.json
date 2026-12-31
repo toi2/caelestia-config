@@ -1,8 +1,25 @@
-"desktopClock": { "enabled": true }
-"status": {
-    "showAudio": true,
-    "showMicrophone": true,
-    "showNetwork": true,
-    "showWifi": true,
-    "showBluetooth": true
+{
+    "apps": {
+        "audioSettings": [
+            "pavucontrol"
+        ],
+        "browser": [
+            "brave"
+        ],
+        "terminal": [
+            "kitty"
+        ]
+    },
+    "paths": {
+        "wallpapersDir": "~/Pictures/Wallpapers"
+    },
+    "scheme": {
+        "smart": {
+            "flavour": true,
+            "mode": true
+        }
+    },
+    "theme": {
+        "postHook": "sudo /usr/share/sddm/themes/caelestia/scripts/sync.sh --posthook"
+    }
 }

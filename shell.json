@@ -76,30 +76,26 @@
                 "extraLarge": {
                     "italic": false,
                     "size": 36,
-                    "vaxes": {
-                    },
+                    "vaxes": {},
                     "weight": 400
                 },
                 "family": "Material Symbols Rounded",
                 "large": {
                     "italic": false,
                     "size": 24,
-                    "vaxes": {
-                    },
+                    "vaxes": {},
                     "weight": 400
                 },
                 "medium": {
                     "italic": false,
                     "size": 18,
-                    "vaxes": {
-                    },
+                    "vaxes": {},
                     "weight": 400
                 },
                 "small": {
                     "italic": false,
                     "size": 15,
-                    "vaxes": {
-                    },
+                    "vaxes": {},
                     "weight": 400
                 }
             },
@@ -135,22 +131,19 @@
                 "large": {
                     "italic": false,
                     "size": 16,
-                    "vaxes": {
-                    },
+                    "vaxes": {},
                     "weight": 400
                 },
                 "medium": {
                     "italic": false,
                     "size": 14,
-                    "vaxes": {
-                    },
+                    "vaxes": {},
                     "weight": 400
                 },
                 "small": {
                     "italic": false,
                     "size": 12,
-                    "vaxes": {
-                    },
+                    "vaxes": {},
                     "weight": 400
                 }
             },
@@ -341,8 +334,7 @@
                 }
             ]
         },
-        "excludedScreens": [
-        ],
+        "excludedScreens": [],
         "persistent": true,
         "popouts": {
             "activeWindow": true,
@@ -405,10 +397,8 @@
         "tray": {
             "background": false,
             "compact": true,
-            "hiddenIcons": [
-            ],
-            "iconSubs": [
-            ],
+            "hiddenIcons": [],
+            "iconSubs": [],
             "recolour": true
         },
         "workspaces": {
@@ -420,7 +410,6 @@
             "maxWindowIcons": 3,
             "occupiedBg": true,
             "occupiedLabel": "󰮯",
-            "perMonitorWorkspaces": false,
             "showWindows": true,
             "showWindowsOnSpecialWorkspaces": true,
             "shown": 5,
@@ -701,12 +690,9 @@
             "com.obsproject.Studio",
             "DaVinciResolve"
         ],
-        "favouriteClips": [
-        ],
-        "favouriteEmojis": [
-        ],
-        "hiddenApps": [
-        ],
+        "favouriteClips": [],
+        "favouriteEmojis": [],
+        "hiddenApps": [],
         "maxShown": 7,
         "maxWallpapers": 9,
         "showOnHover": false,
@@ -721,14 +707,14 @@
         "vimKeybinds": false
     },
     "lock": {
+        "enableFaceAuth": false,
         "enableFprint": false,
-        "enableHowdy": false,
         "enabled": true,
         "hideNotifs": false,
+        "maxFaceAuthTries": 3,
         "maxFprintTries": 3,
-        "maxHowdyTries": 3,
         "recolourLogo": true,
-        "triggerHowdyOnWake": true
+        "triggerFaceAuthOnWake": true
     },
     "nexus": {
         "networkRescanInterval": 15000,
@@ -747,7 +733,7 @@
     },
     "osd": {
         "enableBrightness": true,
-        "enableMicrophone": false,
+        "enableMicrophone": true,
         "enabled": true,
         "hideDelay": 2000
     },
@@ -774,7 +760,7 @@
         "brightnessIncrement": 0.05,
         "dataUnits": "Decimal",
         "defaultPlayer": "Spotify",
-        "gpuType": "",
+        "gpuType": "Auto",
         "lyricsBackend": "Auto",
         "maxVolume": 2,
         "pipPaused": false,
@@ -786,12 +772,10 @@
         ],
         "quickShareAutoStart": false,
         "smartScheme": true,
-        "useFahrenheit": false,
-        "useFahrenheitPerformance": false,
-        "useTwelveHourClock": true,
         "visualiserBars": 30,
         "weatherLocation": "Dhaka",
-        "weatherUnits": "Celsius"
+        "weatherUnits": "Celsius",
+        "clockFormat": "TwelveHour"
     },
     "session": {
         "commands": {
@@ -821,12 +805,10 @@
     "shimeji": {
         "count": 3,
         "enabled": false,
-        "excludedScreens": [
-        ],
+        "excludedScreens": [],
         "path": "root:/assets/shimeji/pusheen/",
-        "scale": 0.9957493832236841,
-        "screenCounts": {
-        }
+        "scale": 0.8457493832236842,
+        "screenCounts": {}
     },
     "sidebar": {
         "dragThreshold": 80,
@@ -842,8 +824,7 @@
         },
         "enabled": true,
         "gameMode": {
-            "autoEnableRegexes": [
-            ]
+            "autoEnableRegexes": []
         },
         "maxToasts": 4,
         "quickToggles": [
@@ -916,10 +897,8 @@
             "enabled": false,
             "provider": [
                 {
-                    "connectCmd": [
-                    ],
-                    "disconnectCmd": [
-                    ],
+                    "connectCmd": [],
+                    "disconnectCmd": [],
                     "displayName": "Wireguard (Your VPN)",
                     "id": "vpn-msfw8ptw-22zga",
                     "interface": "your-connection-name",
